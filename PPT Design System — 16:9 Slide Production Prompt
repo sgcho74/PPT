@@ -1,0 +1,336 @@
+# PPT Design System — 16:9 Slide Production Prompt
+
+> Use this design system whenever you generate a PowerPoint deck. The system is adapted from Apple's web design language (reverent product photography, near-invisible UI, single blue accent) and re-fitted for **16:9 presentation slides**. Every slide is a stack of edge-to-edge content blocks framed by a fixed header zone. Density is high but quiet — typography is confident, color is restrained, and the content carries the slide.
+
+---
+
+## Output Constraints (NON-NEGOTIABLE)
+
+1. **Slide ratio:** 16:9 only. Generate at 1280×720pt (or 1920×1080pt) — never 4:3, never portrait, never square.
+2. **Font:** **Pretendard only.** No SF Pro, no Inter, no Noto, no system fallbacks in the visible output. Use `Pretendard, Pretendard-Regular, Pretendard-SemiBold, Pretendard-Bold`. Both Korean (한글) and Latin glyphs come from the same Pretendard family — do not mix faces across languages.
+3. **Header position is fixed across every slide.** Chapter name, slide title, and subtitle live in the same three coordinates on every page (see *Fixed Header Zone* below). Body content begins below this zone — never above, never overlapping.
+4. **Body must be dense, not airy.** Do not leave the bottom third of the slide empty. Fill the body zone with substantive content (text blocks, tables, icon rows, side-by-side cards, timelines, callout strips). Density must not degrade legibility — use the spacing scale to breathe within density.
+5. **Logo placeholder.** Reserve a 96×96pt logo slot in the top-left corner of the fixed header zone. Use a placeholder rectangle labeled `LOGO` until the real logo is supplied. Do not generate or substitute a logo.
+
+---
+
+## Overview
+
+The deck is a stack of edge-to-edge slides — alternating light and dark canvases, each anchored by a fixed header (chapter / title / subtitle) and a dense body. Nothing competes with the content. Typography is confident but quiet; color is either pure white, off-white parchment, or a near-black tile; interactive elements (links, callouts, key numbers) carry a single quiet blue.
+
+Elevation is whisper-soft and used only where a content card needs to register as a card. The deck feels more like a printed monograph than a slide deck: the chrome disappears and the information takes over.
+
+**Key Characteristics:**
+- Content-first presentation; UI recedes so the information can speak.
+- Alternating slide canvases: white/parchment ↔ near-black, with the surface change itself acting as the section break.
+- Single accent color (`{colors.primary}` — #0066cc) carries every link, key metric, and callout. No second brand color exists.
+- Two emphasis grammars: pill callouts (`{rounded.pill}`) and compact utility rectangles (`{rounded.sm}`).
+- **Pretendard** at all sizes — negative letter-spacing at display sizes for a tight, modern headline cadence.
+- Whisper-soft elevation reserved for content cards on a parchment canvas — at most one shadow tier in the system.
+- Fixed two-row header: chapter strip + title/subtitle block — identical position on every slide.
+- Section rhythm across the deck: cover → agenda → light content → dark content → light content → dark closing — a predictable pulse.
+
+---
+
+## Fixed Header Zone (every slide, identical coordinates)
+
+The header zone occupies the **top 140pt of every 16:9 slide** (≈ 19% of slide height at 720pt; scale proportionally at 1080pt). Coordinates assume a 1280×720pt slide with 48pt outer margins.
+
+| Element | Position (x, y) | Size | Style |
+|---|---|---|---|
+| **Logo slot** | (48, 36) | 96 × 96pt | Placeholder rectangle, labeled `LOGO`. To be replaced. |
+| **Chapter strip** | (160, 44) | auto × 16pt | `{typography.chapter-tag}` — uppercase or numeric chapter marker (e.g., `01 · 사업 개요`) |
+| **Slide title** | (160, 68) | auto × 36pt | `{typography.slide-title}` — the slide's primary headline |
+| **Subtitle / lede** | (160, 108) | auto × 22pt | `{typography.slide-subtitle}` — one-line context for the title |
+| **Hairline divider** | (48, 152) → (1232, 152) | 1px line | `{colors.hairline}` — separates header from body |
+
+**Rules:**
+- Header zone occupies y = 0 → 152pt on every slide. Body begins at y ≥ 168pt (16pt clearance below the hairline).
+- Chapter strip is *always present*, even on the cover (use `00 · COVER` or similar).
+- Slide title is single-line. Wrap to two lines only if absolutely necessary; if so, drop subtitle to (160, 120) and reduce header zone to 160pt. Never exceed two header lines.
+- Logo slot stays empty (placeholder) until the user provides the asset.
+
+---
+
+## Body Zone (the dense canvas)
+
+The body zone occupies **y = 168 → 696pt** (a 528pt × 1184pt rectangle inside the 48pt outer margin). This is where the content lives.
+
+**Density principle.** Do not leave the bottom of the body zone empty. If a slide has only two short bullet points, the slide brief is wrong — augment with: a supporting table, a side-by-side comparison, an icon strip, a timeline band, a metric tile row, a quote callout, or a footer-summary strip. The bottom 25% of the body zone should always carry meaningful content.
+
+**Body grid.** A 12-column grid with 16pt gutters. Common layouts:
+- **Single column hero**: 12-col centered stack — for opener slides, section breaks.
+- **Two-column split**: 6 + 6 — text left, visual or metrics right.
+- **Three-column metric row**: 4 + 4 + 4 — KPI tiles, phase cards, pillar cards.
+- **Four-column dense grid**: 3 + 3 + 3 + 3 — icon strips, accessory grids, timeline phases.
+- **Header band + footer band**: top 60% main content, bottom 40% supporting strip (icon row, mini-timeline, quote band, or summary table) — *use this whenever the main content is light, to keep density up*.
+
+**Footer strip patterns** (use the bottom 80–120pt of the body zone to add density):
+- A 4-column metric row (e.g., 사용자 수 · 처리 건수 · 평균 응답시간 · CSAT).
+- A horizontal timeline (3–5 milestones, single line).
+- An icon + label row (3–6 supporting attributes).
+- A pull-quote strip with the author's role on the right.
+- A small comparison table (3 columns × 3 rows).
+
+---
+
+## Colors
+
+### Brand & Accent
+- **Action Blue** (`{colors.primary}` — #0066cc): The single brand-level interactive/emphasis color. All hyperlinks on slides, key numbers, callout fills, pill highlights, and the focus marker on diagrams.
+- **Sky Link Blue** (`{colors.primary-on-dark}` — #2997ff): Brighter blue used on dark slide canvases for in-copy emphasis and inline callouts.
+
+### Surface
+- **Pure White** (`{colors.canvas}` — #ffffff): The dominant slide canvas. Content slides, agenda, body slides.
+- **Parchment** (`{colors.canvas-parchment}` — #f5f5f7): The signature off-white. Used for alternating slides, footer/summary slides, and section dividers.
+- **Pearl Card** (`{colors.surface-pearl}` — #fafafc): The fill for content cards on parchment canvases.
+- **Near-Black Tile 1** (`{colors.surface-tile-1}` — #272729): The primary dark-slide canvas.
+- **Near-Black Tile 2** (`{colors.surface-tile-2}` — #2a2a2c): A micro-step lighter — for nested cards on a dark canvas.
+- **Pure Black** (`{colors.surface-black}` — #000000): Reserved for the chapter strip's accent dot or photographic full-bleed slides.
+
+### Text
+- **Near-Black Ink** (`{colors.ink}` — #1d1d1f): All headlines and body text on light surfaces. Chosen instead of pure black to keep slides feeling editorial rather than printed.
+- **Body** (`{colors.body}` — #1d1d1f): Same as ink.
+- **Body On Dark** (`{colors.body-on-dark}` — #ffffff): All text on dark slide canvases.
+- **Body Muted** (`{colors.body-muted}` — #cccccc): Secondary copy on dark canvases.
+- **Ink Muted 80** (`{colors.ink-muted-80}` — #333333): Captions and supporting copy on light canvases.
+- **Ink Muted 48** (`{colors.ink-muted-48}` — #7a7a7a): Footer text, page numbers, fine-print, chapter strip.
+
+### Hairlines & Borders
+- **Divider Soft** (`{colors.divider-soft}` — #f0f0f0): Card ring on white canvas.
+- **Hairline** (`{colors.hairline}` — #e0e0e0): The 1px divider below the header zone and around content cards.
+
+**No decorative gradients.** Atmosphere comes from photography or content density, not gradient overlays.
+
+---
+
+## Typography (Pretendard only)
+
+### Font Family
+```
+font-family: Pretendard, Pretendard-Variable, system-ui, sans-serif;
+```
+- Pretendard covers Korean (한글) and Latin glyphs in a single family — do not introduce a second face for English text. Both languages render in Pretendard.
+- Weights used: **300 / 400 / 600 / 700**. Weight 500 is deliberately absent.
+- `font-feature-settings: "ss03", "tnum"` for tabular numerals in tables and metric tiles.
+
+### Hierarchy
+
+| Token | Size | Weight | Line Height | Letter Spacing | Use |
+|---|---|---|---|---|---|
+| `{typography.cover-display}` | 56pt | 700 | 1.07 | -0.5pt | Cover slide title only |
+| `{typography.slide-title}` | 32pt | 700 | 1.15 | -0.4pt | **Fixed header — slide title (every slide)** |
+| `{typography.slide-subtitle}` | 18pt | 400 | 1.30 | -0.2pt | **Fixed header — subtitle (every slide)** |
+| `{typography.chapter-tag}` | 13pt | 600 | 1.0 | 0.4pt (positive — uppercase tracking) | **Fixed header — chapter strip** (e.g., `01 · 사업 개요`) |
+| `{typography.section-head}` | 24pt | 700 | 1.2 | -0.3pt | Body section headings inside a slide |
+| `{typography.lead}` | 20pt | 400 | 1.4 | -0.2pt | Body lede paragraph; opening sentence on a slide |
+| `{typography.body-strong}` | 16pt | 600 | 1.5 | -0.2pt | Emphasized inline / bullet leadings |
+| `{typography.body}` | 16pt | 400 | 1.5 | -0.2pt | Default body copy |
+| `{typography.body-sm}` | 14pt | 400 | 1.45 | -0.15pt | Dense table cells, multi-column lists |
+| `{typography.metric-figure}` | 40pt | 700 | 1.0 | -0.6pt | KPI number in a metric tile (tabular numerals) |
+| `{typography.metric-label}` | 13pt | 600 | 1.2 | 0.2pt | Label under a metric figure |
+| `{typography.caption}` | 12pt | 400 | 1.4 | -0.1pt | Captions, footnotes |
+| `{typography.fine-print}` | 10pt | 400 | 1.3 | 0 | Legal, page number, source attribution |
+
+### Principles
+
+- **Negative letter-spacing at display sizes.** Every typographic size at 16pt and up carries a slight tracking tighten (`-0.15 → -0.5pt`). The chapter strip is the only positive-tracking element (uppercase needs air).
+- **Body at 16pt, not 14pt.** Slide body copy is large enough to read from the back of the room. Dense tables can drop to 14pt (`{typography.body-sm}`) but never below.
+- **Weight 600 for headlines, 700 for emphasis.** Cover and slide titles use 700; body emphasis uses 600. Avoid 800/Heavy — it reads as shouting.
+- **Weight 300 reserved.** Use Pretendard 300 only on the cover for a single airy descriptor line if needed. Otherwise the ladder is 400 / 600 / 700.
+- **Tabular numerals everywhere numbers matter.** Tables, metric tiles, dates, prices, percentages — all carry `font-variant-numeric: tabular-nums`.
+- **Korean line-height runs ~0.05 higher than Latin.** All line-height values above assume mixed Korean/Latin content; adjust up by 0.03–0.05 if the slide is pure Korean.
+
+---
+
+## Layout
+
+### Spacing System
+- **Base unit:** 8pt.
+- **Tokens:** `{spacing.xxs}` 4 · `{spacing.xs}` 8 · `{spacing.sm}` 12 · `{spacing.md}` 16 · `{spacing.lg}` 24 · `{spacing.xl}` 32 · `{spacing.xxl}` 48 · `{spacing.zone}` 64.
+- **Slide outer margin:** 48pt on all four sides.
+- **Header zone height:** 152pt (fixed).
+- **Body zone:** 528 × 1184pt (the remaining canvas).
+- **Card padding:** `{spacing.lg}` (24pt) inside content cards.
+- **Inter-card gutter:** 16pt horizontal, 16pt vertical.
+
+### Whitespace Philosophy
+Header zone uses generous breathing room (the title is the slide's pedestal). The body zone is dense but never cramped — every block has at least 16pt of air, and lists have ≥ 1.5 line-height. Bottom of the body zone is filled with a supporting strip rather than left blank.
+
+---
+
+## Elevation & Depth
+
+| Level | Treatment | Use |
+|---|---|---|
+| Flat | No shadow, no border | Dark slide canvas, full-bleed slides |
+| Soft hairline | 1px `{colors.divider-soft}` border | Content cards on light canvas |
+| Card lift | `0px 1px 3px rgba(0,0,0,0.06), 0px 4px 12px rgba(0,0,0,0.04)` | Cards that need to register on parchment |
+
+**Shadow philosophy.** At most one shadow tier (card lift) on the entire slide, used sparingly. Elevation comes from (a) surface-color change (light slide ↔ dark slide) and (b) the soft hairline ring. Never apply shadow to text, icons, or chart elements.
+
+---
+
+## Shapes
+
+### Border Radius Scale
+
+| Token | Value | Use |
+|---|---|---|
+| `{rounded.none}` | 0pt | Full-bleed dividers, slide canvas itself |
+| `{rounded.sm}` | 8pt | Inline rectangles, image crops inside cards |
+| `{rounded.md}` | 12pt | Metric tiles, image crops on cards |
+| `{rounded.lg}` | 18pt | Content cards, agenda cards |
+| `{rounded.pill}` | 9999pt | Chapter chip, status chips, callout pills |
+
+### Slide Geometry
+- **Slide canvas:** 1280 × 720pt (or 1920 × 1080pt). Always 16:9. No rounding on the slide itself.
+- **Content cards:** `{rounded.lg}` (18pt) corners.
+- **Metric tiles:** `{rounded.md}` (12pt) corners.
+- **Image crops** inside cards: `{rounded.sm}` (8pt).
+- **Chips / pills**: `{rounded.pill}` (full pill).
+
+---
+
+## Slide Patterns
+
+### `slide-cover` (deck opener)
+- Canvas: `{colors.canvas-parchment}`
+- Header zone collapses — instead, vertically centered:
+  - Logo placeholder at top-left (48, 48).
+  - Center-left stack: chapter strip → cover title → cover subtitle → 4pt blue underline.
+- Bottom strip: project metadata (date · author · version) in `{typography.caption}` aligned to the bottom-right.
+
+### `slide-section-divider` (chapter break)
+- Canvas: `{colors.surface-tile-1}` (dark).
+- Massive chapter number (e.g., `01`) in `{typography.cover-display}` weight 700 left-aligned.
+- Chapter title in `{typography.slide-title}` to the right of the number.
+- Bottom strip: agenda sub-items in `{typography.body-sm}` muted, listed horizontally.
+
+### `slide-content-default` (the workhorse)
+- Canvas: `{colors.canvas}` (white) or `{colors.canvas-parchment}` — alternate.
+- Fixed header zone.
+- Body: 2-column or 3-column layout — text + supporting visual or metric tiles.
+- Mandatory bottom strip: 4-column metric row OR horizontal timeline OR icon-label row.
+
+### `slide-content-dark` (every 3rd or 4th content slide)
+- Canvas: `{colors.surface-tile-1}` (#272729).
+- Header zone uses `{colors.body-on-dark}` text and `{colors.body-muted}` for the subtitle.
+- Body cards: `{colors.surface-tile-2}` (#2a2a2c) with no border.
+- Inline emphasis uses `{colors.primary-on-dark}` (Sky Link Blue), not Action Blue.
+
+### `slide-comparison-table`
+- Canvas: `{colors.canvas}`.
+- Body: a full-width table — header row in `{typography.body-strong}`, body rows in `{typography.body-sm}`, alternating row tint `{colors.canvas-parchment}`.
+- Bottom strip: 1–2 sentence takeaway in `{typography.caption-strong}` with a blue left bar (4pt × full height).
+
+### `slide-closing` (deck close)
+- Canvas: `{colors.canvas-parchment}`.
+- Single centered call-to-action or summary headline.
+- Bottom strip: contact / next-steps in a 3-column row.
+
+---
+
+## Components
+
+### Content Card (`card-content`)
+- Background: `{colors.canvas}` or `{colors.surface-pearl}` (depending on canvas).
+- Border: 1px solid `{colors.divider-soft}`.
+- Radius: `{rounded.lg}` (18pt).
+- Padding: `{spacing.lg}` (24pt).
+- Optional card lift shadow (see Elevation).
+
+### Metric Tile (`tile-metric`)
+- Background: `{colors.canvas-parchment}` (on white canvas) or `{colors.surface-tile-2}` (on dark canvas).
+- Radius: `{rounded.md}` (12pt).
+- Padding: 20pt × 24pt.
+- Stack: tiny label (top, `{typography.metric-label}` uppercase tracking +0.2pt) → big figure (`{typography.metric-figure}` 40pt/700 tabular) → optional delta in `{colors.primary}`.
+
+### Chip / Pill (`chip-status`)
+- Background: `{colors.primary}` at 10% alpha (light canvas) or 20% alpha (dark canvas).
+- Text: `{colors.primary}` (or `{colors.primary-on-dark}`).
+- Radius: `{rounded.pill}`.
+- Padding: 4pt × 12pt.
+- Use for tags like `진행 중`, `완료`, `우선순위 高`.
+
+### Callout Strip (`callout-strip`)
+- A horizontal strip 4pt left bar in `{colors.primary}` + light parchment fill + body text.
+- Use for "Key takeaway" lines at the bottom of content slides.
+
+### Timeline Band (`timeline-horizontal`)
+- A single-line horizontal timeline: 3–6 nodes connected by a 1px `{colors.hairline}`.
+- Each node: circular dot 12pt in `{colors.primary}` for active, `{colors.ink-muted-48}` for inactive.
+- Label above (date), caption below (milestone) — both in `{typography.body-sm}`.
+
+### Icon Row (`icon-row`)
+- 4–6 columns, each with: icon (24 × 24pt, stroke 1.5pt, color `{colors.ink}`), 8pt gap, single-line label in `{typography.body-sm}`.
+- Used in bottom strips to add density.
+
+### Page Footer (`page-footer`)
+- Bottom 24pt of every slide.
+- Left: `{colors.ink-muted-48}` chapter abbreviation in `{typography.fine-print}`.
+- Center: confidentiality note (optional).
+- Right: page number `N / Total` in `{typography.fine-print}` tabular numerals.
+
+---
+
+## Do's and Don'ts
+
+### Do
+- Always use **Pretendard** for every visible glyph — Korean and Latin alike.
+- Keep the **fixed header zone identical** on every body slide: logo (48,36) · chapter (160,44) · title (160,68) · subtitle (160,108) · hairline at y=152.
+- Use `{colors.primary}` (#0066cc) for every emphasis — links, key numbers, callout bars, chip fills, focus markers — and nothing else.
+- Set slide titles in `{typography.slide-title}` (32pt / 700 / -0.4pt) with Pretendard's negative letter-spacing for the tight modern cadence.
+- Run body copy at `{typography.body}` (16pt / 400 / 1.5 / -0.2pt) — readable from a projector.
+- Alternate canvas surfaces (white ↔ parchment ↔ dark) across the deck for rhythm. The color change IS the section break.
+- Fill the bottom of every body zone with a supporting strip — metric row, timeline, icon row, callout, or summary table. **Never leave the lower body zone empty.**
+- Use tabular numerals (`tnum`) for every number that appears in a table, metric tile, date, or comparison.
+- Reserve a labeled `LOGO` placeholder; do not generate or substitute a logo.
+
+### Don't
+- Don't introduce a second font. No Noto, no Inter, no system fallback — **Pretendard only**.
+- Don't introduce a second accent color. Every emphasis is `{colors.primary}`.
+- Don't generate 4:3, portrait, or square slides — **16:9 only**.
+- Don't change the header zone position from slide to slide. The chapter / title / subtitle live at the same coordinates on every slide.
+- Don't leave the bottom third of the body zone blank — add a supporting strip.
+- Don't add shadows to text, icons, or chart elements. Shadow is reserved for content-card lift on parchment.
+- Don't use gradients as decorative backgrounds.
+- Don't set body copy at weight 500 — the ladder is 300 / 400 / 600 / 700, with 500 deliberately absent.
+- Don't tighten line-height below 1.5 for Korean body copy — Pretendard Korean glyphs need editorial leading.
+- Don't use Sky Link Blue on light canvases — it's the dark-canvas-only variant.
+
+---
+
+## Generation Checklist (run before delivering any deck)
+
+1. ☐ Every slide is 16:9 (1280×720pt or 1920×1080pt).
+2. ☐ Every visible glyph is Pretendard. No fallback fonts visible in output.
+3. ☐ Every slide has the fixed header zone in identical coordinates.
+4. ☐ Logo slot is a labeled `LOGO` placeholder, not a generated/substituted logo.
+5. ☐ Chapter strip is present on every slide, including cover and section dividers.
+6. ☐ Body zone density: bottom 25% of every body slide carries content (strip, table, row).
+7. ☐ Single accent color (`#0066cc` / Sky Link Blue on dark) for all emphasis.
+8. ☐ Tabular numerals on all tables, metric tiles, and numeric comparisons.
+9. ☐ Page footer with page number on every slide except the cover.
+10. ☐ Surface alternation rhythm across the deck (white ↔ parchment ↔ dark).
+
+---
+
+## Example Slide Brief (use this format for every slide)
+
+```
+SLIDE [n] — [slide-pattern-token]
+Canvas: {colors.canvas | canvas-parchment | surface-tile-1}
+Chapter: 01 · 사업 개요
+Title: 추진 배경과 목적
+Subtitle: 2018년 구축 이후 노후화된 M-TOS의 전면 개편 필요성
+Body layout: 2-column (6+6)
+  Left (6 cols): 추진 배경 — 3 bullet points in {typography.body}
+  Right (6 cols): 추진 목적 — 3 bullet points + 1 callout-strip
+Bottom strip (mandatory): 4-column metric row
+  - 시스템 구축 연도: 2018
+  - 누적 사용자 수: 12,400+
+  - 평균 응답 지연: 1.8s
+  - 목표 단축: -60%
+Footer: page 3 / 24
+```
